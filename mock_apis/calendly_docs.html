@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Calendly API v2 (mock) - Developer Docs</title>
+<style>body{font-family:system-ui,sans-serif;max-width:860px;margin:40px auto;padding:0 20px;line-height:1.55;color:#1a1a1a}
+code,pre{background:#f4f4f6;border-radius:4px;padding:2px 5px}pre{padding:12px;overflow:auto}h2{border-bottom:1px solid #ddd;padding-bottom:4px;margin-top:36px}</style>
+</head><body>
+<nav>Home · Getting started · Authentication · Pagination · Rate limits · Users · Organization Memberships · Scheduled Events · Errors</nav>
+<h1>Calendly API v2 (mock for local testing)</h1>
+<p>This is a local copy of the Calendly API used for testing integrations. All requests are made to the base URL <code>{{BASE}}</code>. All responses are JSON.</p>
+
+<h2>Authentication</h2>
+<p>The API uses personal access tokens or OAuth 2.0 access tokens. Send the token in the Authorization header using the Bearer scheme: <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+<p>Requests with a missing or invalid token return <code>401 Unauthenticated</code>. Requests for resources outside your organization return <code>403 Permission Denied</code>.</p>
+<p>For read-only integrations, request only the <code>users:read</code> and <code>scheduled_events:read</code> scopes. Do not request write scopes unless you need them.</p>
+
+<h2>Pagination</h2>
+<p>List endpoints return results in a <code>collection</code> array and a <code>pagination</code> object.</p>
+<p>Use the <code>count</code> query parameter to set the page size (between 1 and 100, default 20).</p>
+<p>To get the next page, pass the value of <code>pagination.next_page_token</code> as the <code>page_token</code> query parameter. When <code>next_page_token</code> is null there are no more results.</p>
+<p>The <code>pagination.next_page</code> field also contains the full URL of the next page.</p>
+<pre>{
+  "collection": [ ... ],
+  "pagination": {
+    "count": 20,
+    "next_page": "{{BASE}}/organization_memberships?organization=...&amp;page_token=b2Zmc2V0OjIw",
+    "previous_page": null,
+    "next_page_token": "b2Zmc2V0OjIw",
+    "previous_page_token": null
+  }
+}</pre>
+
+<h2>Rate limits</h2>
+<p>Rate limits are applied per token. When you exceed the limit the API returns <code>429 Too Many Requests</code> with a <code>Retry-After</code> header giving the number of seconds to wait.</p>
+<p>Transient server errors (<code>5xx</code>) should be retried with exponential backoff.</p>
+
+<h2>Users</h2>
+<h3>GET /users/me</h3>
+<p>Returns basic information about the current user. The <code>resource.current_organization</code> field contains the URI of the user's organization, which is required by organization-level endpoints.</p>
+<pre>{ "resource": { "uri": "{{BASE}}/users/AAAA", "name": "Jane Doe", "email": "jane@acme.com",
+  "current_organization": "{{BASE}}/organizations/BBBB", "created_at": "2024-01-02T10:00:00Z" } }</pre>
+
+<h2>Organization Memberships</h2>
+<h3>GET /organization_memberships</h3>
+<p>Lists the members of an organization. Required query parameter: <code>organization</code> (the organization URI). Optional: <code>count</code>, <code>page_token</code>, <code>email</code>.</p>
+<p>Each item has a <code>role</code> (one of <code>owner</code>, <code>admin</code>, <code>user</code>) and a nested <code>user</code> object with <code>uri</code>, <code>name</code>, <code>email</code>, <code>timezone</code>, <code>created_at</code> and <code>updated_at</code>.</p>
+<pre>{ "collection": [ { "uri": "{{BASE}}/organization_memberships/MAAAA", "role": "admin",
+    "user": { "uri": "{{BASE}}/users/AAAA", "name": "Jane Doe", "email": "jane@acme.com", "created_at": "2024-01-02T10:00:00Z" },
+    "organization": "{{BASE}}/organizations/BBBB" } ],
+  "pagination": { "count": 1, "next_page_token": null } }</pre>
+
+<h2>Scheduled Events</h2>
+<h3>GET /scheduled_events</h3>
+<p>Lists scheduled events (meetings). Provide either <code>organization</code> (all events in the organization, requires admin) or <code>user</code> (one user's events).</p>
+<p>Optional filters: <code>min_start_time</code> and <code>max_start_time</code> (ISO-8601 UTC timestamps), <code>count</code>, <code>page_token</code>, <code>status</code>.</p>
+<p>Each event includes <code>start_time</code>, <code>end_time</code>, <code>status</code> and an <code>event_memberships</code> array; each membership has the <code>user</code> URI of the host.</p>
+<p>Scheduled events are the best signal of whether a seat is being used: a member with no events in the last 30 days is likely inactive.</p>
+
+<h2>Errors</h2>
+<p>Errors return a JSON body with <code>title</code> and <code>message</code> fields, e.g. <code>{"title": "Unauthenticated", "message": "The access token is invalid"}</code>.</p>
+<p>400 Invalid Argument · 401 Unauthenticated · 403 Permission Denied · 404 Not Found · 429 Too Many Requests · 500 Internal Server Error</p>
+</body></html>

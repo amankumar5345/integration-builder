@@ -1,0 +1,23 @@
+{
+  "name": "integration-builder-ui",
+  "private": true,
+  "description": "Only needed to rebuild app/static/app.css or re-vendor libraries. The app itself needs no Node.",
+  "scripts": {
+    "build:css": "tailwindcss -i ./tailwind.css -o ../app/static/app.css --minify",
+    "watch:css": "tailwindcss -i ./tailwind.css -o ../app/static/app.css --watch",
+    "vendor": "node vendor.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5",
+    "@fontsource-variable/jetbrains-mono": "^5",
+    "@fontsource-variable/space-grotesk": "^5",
+    "@tailwindcss/cli": "^4",
+    "gsap": "^3",
+    "lucide-static": "*",
+    "lenis": "^1",
+    "tailwindcss": "^4"
+  },
+  "dependencies": {
+    "lucide-static": "^1.92.0"
+  }
+}

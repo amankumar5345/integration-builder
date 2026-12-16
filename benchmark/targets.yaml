@@ -1,0 +1,22 @@
+# Apps to benchmark. Each target needs docs + a READ-ONLY token in an environment variable.
+# Targets whose token variable is not set are skipped.
+- name: Calendly (local mock)
+  docs_url: http://localhost:8801/api-docs
+  base_url: http://localhost:8801
+  token_env: MOCK_CALENDLY_TOKEN        # export MOCK_CALENDLY_TOKEN=cal_sandbox_8f2k4m9q1x7w
+
+# Examples for real APIs (needs LLM_PROVIDER=anthropic or openai). Check the docs URLs before running.
+# - name: Calendly
+#   docs_url: https://developer.calendly.com/api-docs   # JS-rendered: paste text into docs_file instead
+#   docs_file: benchmark/docs/calendly.txt
+#   base_url: https://api.calendly.com
+#   token_env: CALENDLY_TOKEN
+# - name: GitHub (org members)
+#   docs_file: benchmark/docs/github_members.txt
+#   base_url: https://api.github.com
+#   token_env: GITHUB_TOKEN
+#   app_hint: "GitHub organization members; config org name in docs"
+# - name: Slack
+#   docs_file: benchmark/docs/slack_users_list.txt
+#   base_url: https://slack.com/api
+#   token_env: SLACK_BOT_TOKEN
